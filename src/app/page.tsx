@@ -9,6 +9,8 @@ interface BugTask {
   description: string;
   images: string[];
   status: "pending" | "processing" | "completed" | "failed";
+  resultLink?: string;
+  logs?: string[];
   createdAt: number;
 }
 
@@ -207,11 +209,23 @@ export default function BugFixerPage() {
                     )}
                   </div>
                 </div>
-                {task.status === "processing" && (
-                  <div className="px-4 py-2 bg-blue-500/20 text-blue-400 rounded-full text-xs font-mono uppercase tracking-wider border border-blue-500/30">
-                    Fixing...
-                  </div>
-                )}
+                <div className="flex items-center gap-4">
+                  {task.status === "processing" && (
+                    <div className="px-4 py-2 bg-blue-500/20 text-blue-400 rounded-full text-xs font-mono uppercase tracking-wider border border-blue-500/30">
+                      Fixing...
+                    </div>
+                  )}
+                  {task.status === "completed" && task.resultLink && (
+                    <a
+                      href={task.resultLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded-xl text-sm font-semibold border border-green-500/30 transition-colors flex items-center gap-2"
+                    >
+                      View Result
+                    </a>
+                  )}
+                </div>
               </div>
             ))
           )}

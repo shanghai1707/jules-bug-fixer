@@ -11,3 +11,16 @@ export async function POST(req: Request) {
     const task = queueManager.add(description, images);
     return NextResponse.json(task);
 }
+export async function DELETE(req: Request) {
+    const { id } = await req.json();
+    queueManager.deleteTask(id);
+    return NextResponse.json({ success: true });
+}
+
+export async function PATCH(req: Request) {
+    const { id, action } = await req.json();
+    if (action === "cancel") {
+        queueManager.cancelTask(id);
+    }
+    return NextResponse.json({ success: true });
+}

@@ -12,6 +12,8 @@ export interface BugTask {
     description: string;
     images: string[];
     status: "pending" | "processing" | "completed" | "failed";
+    resultLink?: string;
+    logs?: string[];
     createdAt: number;
 }
 
@@ -72,6 +74,36 @@ class QueueManager {
         try {
             console.log(`Processing bug: ${task.id}`);
 
+            // Helper to run commands and stream logs
+            const runWithLogs = (cmd: string, cwd?: string) => {
+                return new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
+                    const child = exec(cmd, { cwd });
+                    let stdout = "";
+                    let stderr = "";
+
+                    child.stdout?.on("data", (data) => {
+                        const str = data.toString();
+                        stdout += str;
+                        const newLines = str.split("\n").filter((l: string) => l.trim() !== "");
+                        task.logs = [...(task.logs || []), ...newLines];
+                        this.saveQueue();
+                    });
+
+                    child.stderr?.on("data", (data) => {
+                        const str = data.toString();
+                        stderr += str;
+                        const newLines = str.split("\n").filter((l: string) => l.trim() !== "");
+                        task.logs = [...(task.logs || []), ...newLines.map((l: string) => `[ERR] ${l}`)];
+                        this.saveQueue();
+                    });
+
+                    child.on("close", (code) => {
+                        if (code === 0) resolve({ stdout, stderr });
+                        else reject(new Error(`Command failed with code ${code}: ${cmd}`));
+                    });
+                });
+            };
+
             // Follow the pattern from generate_audit.sh: Use Gemini to create a Technical Spec first
             let geminiPrompt = `Analyze the following bug report and create a DETAILED technical specification for fixing it.
 Include Impact, Proposed Solution, and Technical Implementation Details (specific files and logic).
@@ -96,11 +128,12 @@ Bug Report: ${task.description}`;
                 }
 
                 const geminiCmd = `gemini -p "${geminiPrompt.replace(/"/g, '\\"')}" ${imagePaths.join(" ")}`;
-                console.log(`Running Gemini Refinement: ${geminiCmd}`);
-                const { stdout } = await execPromise(geminiCmd);
+                task.logs = ["--- Starting Gemini Technical Analysis ---"];
+                const { stdout } = await runWithLogs(geminiCmd);
                 refinedPrompt = stdout.trim();
             } catch (err) {
                 console.error("Gemini refinement failed, falling back:", err);
+                task.logs = [...(task.logs || []), "[System] Gemini analysis failed. Falling back to raw description."];
             } finally {
                 await fs.rm(tempDir, { recursive: true, force: true }).catch(() => { });
             }
@@ -108,11 +141,17 @@ Bug Report: ${task.description}`;
             // 2. Call Jules with the refined prompt in the TARGET REPOSITORY
             const targetRepo = "/Users/guanliyuan/Documents/GitHub/card";
             const julesCommand = `echo "${refinedPrompt.replace(/"/g, '\\"')}" | jules new`;
-            console.log(`Running Jules in ${targetRepo}: ${julesCommand}`);
+            task.logs = [...(task.logs || []), "--- Invoking Jules Autonomous Fixer ---"];
 
-            const { stdout, stderr } = await execPromise(julesCommand, { cwd: targetRepo });
-            console.log("Jules Output:", stdout);
-            if (stderr) console.error("Jules Error:", stderr);
+            const { stdout, stderr } = await runWithLogs(julesCommand, targetRepo);
+
+            // Extract PR or results URL from stdout
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            const matches = stdout.match(urlRegex);
+            if (matches && matches.length > 0) {
+                // Return the last URL found (often the PR or final session link)
+                task.resultLink = matches[matches.length - 1];
+            }
 
             task.status = "completed";
         } catch (error) {
