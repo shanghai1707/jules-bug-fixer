@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🛠️ Jules Bug Fixer
 
-## Getting Started
+Autonomous, serial bug fixing for your GitHub projects using **Gemini-CLI** and **Jules**.
 
-First, run the development server:
+## 🚀 Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Autonomous Troubleshooting**: Simply paste a bug description or screenshot. The system handles the rest.
+- **Gemini-Refined Specs**: Automatically analyzes bug reports and images to create high-quality Technical Specifications before fixing.
+- **Serial Execution Queue**: Processes bugs one-by-one to ensure stability and avoid resource contention.
+- **State Persistence**: A reliable `queue.json` backend ensures your tasks survive server restarts.
+- **Premium UI**: A modern, glassmorphism-inspired interface built with Next.js and Tailwind CSS.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🛠️ Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Frontend**: Next.js 15 (App Router), Tailwind CSS, Lucide React.
+- **Backend Queue**: Node.js serial task manager with JSON persistence.
+- **AI Core**: `gemini-cli` for multimodal analysis and `jules` for autonomous coding.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📋 Prerequisites
 
-## Learn More
+Ensure you have the following installed and authenticated:
+- [jules](https://github.com/google-deepmind/jules)
+- [gemini-cli](https://github.com/google-gemini/gemini-cli)
 
-To learn more about Next.js, take a look at the following resources:
+## 🏗️ Getting Started
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/shanghai1707/jules-bug-fixer.git
+   cd jules-bug-fixer
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-## Deploy on Vercel
+3. **Run the development server**:
+   ```bash
+   npm run dev
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. **Start fixing**: Open `http://localhost:3000` and paste your first bug!
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## ⚙️ Configuration
+
+The target repository is currently configured in `src/lib/queue.ts`. By default, it targets the `card` project.
+
+## 📄 License
+
+MIT
